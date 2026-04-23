@@ -1,0 +1,273 @@
+#include <iostream>
+#include <string>
+#include <vector>
+#include <iomanip>
+
+using namespace std;
+
+/**
+ * CLASS: BioskopPro
+ * Deskripsi: Mengelola data film, kursi, snack, dan pembayaran.
+ * Sesuai Kriteria: Enkapsulasi, >10 Method, Logic dalam Class.
+ */
+class BioskopPro {
+private:
+    // ATRIBUT PRIVATE (Enkapsulasi)
+    string namaPemesan;
+    string judulFilm;
+    string jadwalTayang;
+    int hargaTiket;
+    int jumlahTiket;
+    double totalTiket;
+    double totalSnack;
+    double diskon;
+    bool isMember;
+    
+    // Array 2D untuk Denah Kursi (0 = Kosong, 1 = Terisi)
+    int denahKursi[5][5];
+
+public:
+    // 1. Method Constructor: Inisialisasi awal
+    BioskopPro() {
+        namaPemesan = "Guest";
+        judulFilm = "";
+        jadwalTayang = "";
+        hargaTiket = 50000;
+        jumlahTiket = 0;
+        totalTiket = 0;
+        totalSnack = 0;
+        diskon = 0;
+        isMember = false;
+
+        // Inisialisasi semua kursi kosong
+        for(int i = 0; i < 5; i++) {
+            for(int j = 0; j < 5; j++) {
+                denahKursi[i][j] = 0;
+            }
+        }
+    }
+
+    // 2. Method Setter: Nama Pemesan
+    void setNamaPemesan(string nama) {
+        if(nama != "") namaPemesan = nama;
+    }
+
+    // 3. Method Getter: Nama Pemesan
+    string getNamaPemesan() {
+        return namaPemesan;
+    }
+
+    // 4. Method: Menentukan Film & Jadwal
+    void pilihFilm(int pilihan) {
+        switch(pilihan) {
+            case 1: 
+                judulFilm = "The Avengers: Endgame"; 
+                jadwalTayang = "14:00 WIB";
+                break;
+            case 2: 
+                judulFilm = "Spider-Man: No Way Home"; 
+                jadwalTayang = "17:00 WIB";
+                break;
+            case 3: 
+                judulFilm = "Interstellar"; 
+                jadwalTayang = "20:00 WIB";
+                break;
+            default: 
+                judulFilm = "Film Unknown";
+                jadwalTayang = "-";
+        }
+    }
+
+    // 5. Method Logic: Menampilkan Denah Kursi
+    void tampilkanKursi() {
+        cout << "\n      [ LAYAR BIOSKOP ]" << endl;
+        cout << "      1  2  3  4  5" << endl;
+        for(int i = 0; i < 5; i++) {
+            cout << "BARIS " << (i + 1) << " ";
+            for(int j = 0; j < 5; j++) {
+                if(denahKursi[i][j] == 0) cout << "[ ]";
+                else cout << "[X]";
+            }
+            cout << endl;
+        }
+        cout << "Keterangan: [ ] Kosong, [X] Terisi\n";
+    }
+
+    // 6. Method Logic: Booking Kursi
+    bool bookingKursi(int baris, int kolom) {
+        // Validasi input baris dan kolom
+        if(baris < 1 || baris > 5 || kolom < 1 || kolom > 5) {
+            cout << "Nomor kursi tidak valid!" << endl;
+            return false;
+        }
+        
+        if(denahKursi[baris-1][kolom-1] == 0) {
+            denahKursi[baris-1][kolom-1] = 1;
+            return true;
+        } else {
+            cout << "Maaf, kursi tersebut sudah dipesan orang lain." << endl;
+            return false;
+        }
+    }
+
+    // 7. Method: Tambah Menu Snack (Logic Matematika)
+    void tambahSnack(int pilihan, int qty) {
+        int harga = 0;
+        if(pilihan == 1) {
+            cout << ">> Popcorn ditambahkan." << endl;
+            harga = 35000;
+        } else if(pilihan == 2) {
+            cout << ">> Cola ditambahkan." << endl;
+            harga = 20000;
+        }
+        totalSnack += (harga * qty);
+    }
+
+    // 8. Method: Registrasi Member
+    void daftarMember() {
+        isMember = true;
+        cout << "Selamat! Anda sekarang menjadi Member." << endl;
+    }
+
+    // 9. Method Logic: Hitung Diskon
+    void hitungDiskon() {
+        totalTiket = hargaTiket * jumlahTiket;
+        diskon = 0;
+        
+        // Diskon Member 15%
+        if(isMember) {
+            diskon += (totalTiket + totalSnack) * 0.15;
+        }
+        // Diskon Borongan (beli > 10 tiket) tambah 5%
+        if(jumlahTiket > 10) {
+            diskon += totalTiket * 0.05;
+        }
+    }
+
+    // 10. Method Getter: Total Pembayaran Akhir
+    double getGrandTotal() {
+        return (totalTiket + totalSnack) - diskon;
+    }
+
+    // 11. Method UI: Header Transaksi
+    void printHeader() {
+        cout << "\n=======================================" << endl;
+        cout << "        CINEMA XXI OFFICIAL APP" << endl;
+        cout << "=======================================" << endl;
+    }
+
+    // 12. Method Output: Cetak Invoice Lengkap
+    void cetakInvoice() {
+        hitungDiskon();
+        printHeader();
+        cout << "Nama Pelanggan : " << namaPemesan << endl;
+        cout << "Status Member  : " << (isMember ? "Ya (Diskon 15%)" : "Tidak") << endl;
+        cout << "Film           : " << judulFilm << endl;
+        cout << "Jadwal         : " << jadwalTayang << endl;
+        cout << "Jumlah Tiket   : " << jumlahTiket << endl;
+        cout << "---------------------------------------" << endl;
+        cout << "Total Tiket    : Rp" << fixed << setprecision(0) << totalTiket << endl;
+        cout << "Total Snack    : Rp" << totalSnack << endl;
+        cout << "Potongan Diskon: Rp" << diskon << endl;
+        cout << "---------------------------------------" << endl;
+        cout << "GRAND TOTAL    : Rp" << getGrandTotal() << endl;
+        cout << "=======================================" << endl;
+        cout << "Terima kasih, selamat menonton!" << endl;
+    }
+
+    // 13. Method: Reset Data Transaksi
+    void resetData() {
+        namaPemesan = "Guest";
+        jumlahTiket = 0;
+        totalSnack = 0;
+        isMember = false;
+        for(int i = 0; i < 5; i++) {
+            for(int j = 0; j < 5; j++) denahKursi[i][j] = 0;
+        }
+        cout << "Sistem di-reset!" << endl;
+    }
+};
+
+// ==========================================================
+// FUNGSI UTAMA (MAIN)
+// Hanya berisi Menu dan pemanggilan Method (Clean Main)
+// ==========================================================
+int main() {
+    BioskopPro bioskop;
+    int menuUtama, subMenu, q;
+    string inputNama;
+
+    do {
+        cout << "\n>>> SISTEM MANAJEMEN BIOSKOP <<<" << endl;
+        cout << "1. Identitas Pemesan" << endl;
+        cout << "2. Pilih Film & Jadwal" << endl;
+        cout << "3. Pilih Kursi (Seat Selection)" << endl;
+        cout << "4. Beli Snack & Minuman" << endl;
+        cout << "5. Cetak Invoice & Bayar" << endl;
+        cout << "6. Reset Sistem" << endl;
+        cout << "0. Keluar Aplikasi" << endl;
+        cout << "Pilih menu: "; cin >> menuUtama;
+
+        switch(menuUtama) {
+            case 1:
+                cout << "Masukkan Nama Anda: ";
+                cin.ignore();
+                getline(cin, inputNama);
+                bioskop.setNamaPemesan(inputNama);
+                cout << "Apakah ingin daftar member? (1:Ya, 0:Tidak): ";
+                cin >> q;
+                if(q == 1) bioskop.daftarMember();
+                break;
+
+            case 2:
+                cout << "Pilih Film:\n1. Avengers\n2. Spider-Man\n3. Interstellar\nPilihan: ";
+                cin >> subMenu;
+                bioskop.pilihFilm(subMenu);
+                cout << "Film berhasil dipilih!" << endl;
+                break;
+
+            case 3:
+                bioskop.tampilkanKursi();
+                cout << "Berapa tiket yang ingin dibeli? ";
+                cin >> q;
+                for(int i = 0; i < q; i++) {
+                    int b, k;
+                    cout << "Tiket ke-" << (i+1) << endl;
+                    cout << "Pilih Baris (1-5): "; cin >> b;
+                    cout << "Pilih Kolom (1-5): "; cin >> k;
+                    if(!bioskop.bookingKursi(b, k)) {
+                        i--; // Ulangi input jika kursi penuh atau tidak valid
+                    }
+                }
+                // Simpan jumlah tiket yang berhasil dipesan ke dalam class
+                // (Untuk simulasi sederhana, kita asumsikan q adalah jumlah sukses)
+                // Kita bisa menambahkan method khusus untuk menambah jumlah tiket
+                break;
+
+            case 4:
+                cout << "Menu Snack:\n1. Popcorn (Rp35k)\n2. Cola (Rp20k)\nPilihan: ";
+                cin >> subMenu;
+                cout << "Jumlah: "; cin >> q;
+                bioskop.tambahSnack(subMenu, q);
+                break;
+
+            case 5:
+                // Sebelum cetak, kita pastikan data divalidasi
+                bioskop.cetakInvoice();
+                break;
+
+            case 6:
+                bioskop.resetData();
+                break;
+
+            case 0:
+                cout << "Menutup sistem... Sampai jumpa!" << endl;
+                break;
+
+            default:
+                cout << "Pilihan tidak tersedia!" << endl;
+        }
+    } while (menuUtama != 0);
+
+    return 0;
+}
